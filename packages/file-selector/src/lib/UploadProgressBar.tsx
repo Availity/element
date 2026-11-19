@@ -34,10 +34,36 @@ type ErrorMapping = {
 };
 
 /**
- * These errors are separate from the errors associated with ErrorAlert.
- * These are errors received in the response from vault.
+ * Default message shown when the server error does not match any known pattern.
+ * Prevents stack traces and internal details from being displayed to users.
  */
-const ERROR_MAPPINGS: ErrorMapping[] = [
+export const DEFAULT_UPLOAD_ERROR = 'Oops! There was an issue trying to upload your attachment.';
+
+/**
+ * Known error messages from @availity/upload-core that should be shown as-is.
+ * These are intentional, user-facing messages that should not be transformed.
+ */
+const KNOWN_UPLOAD_CORE_MESSAGES = [
+  'Incorrect password',
+  'Maximum password attempts reached',
+  'Encrypted files require a password',
+  'Decrypting file',
+  'Failed AV scan',
+  'File upload rejected',
+  'Document is too large',
+  'File name contains characters not allowed',
+  'preStart validation failed',
+  'AV scan timed out, max retries exceeded',
+  'Document type',
+  'is not allowed',
+];
+
+/**
+ * Known error patterns from vault/TUS that have specific user-facing messages.
+ * Any error that does NOT match a pattern here AND is not in KNOWN_UPLOAD_CORE_MESSAGES
+ * will show the DEFAULT_UPLOAD_ERROR.
+ */
+const KNOWN_ERROR_PATTERNS: ErrorMapping[] = [
   {
     pattern: /but has an extension for/i,
     friendlyMessage: 'File format does not match file extension.',
@@ -48,9 +74,14 @@ const ERROR_MAPPINGS: ErrorMapping[] = [
   },
 ];
 
-const friendlyErrorMessage = (errorMessage: string): string => {
-  const mapping = ERROR_MAPPINGS.find(({ pattern }) => pattern.test(errorMessage));
-  return mapping ? mapping.friendlyMessage : errorMessage;
+export const friendlyErrorMessage = (errorMessage: string): string => {
+  // Preserve known upload-core messages without transformation
+  if (KNOWN_UPLOAD_CORE_MESSAGES.some((msg) => errorMessage.includes(msg))) {
+    return errorMessage;
+  }
+
+  const mapping = KNOWN_ERROR_PATTERNS.find(({ pattern }) => pattern.test(errorMessage));
+  return mapping ? mapping.friendlyMessage : DEFAULT_UPLOAD_ERROR;
 };
 
 export const UploadProgressBar = ({ upload, onProgress, onError, onSuccess }: UploadProgressBarProps) => {
