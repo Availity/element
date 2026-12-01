@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import Upload from '@availity/upload-core';
 
-import { UploadProgressBar, friendlyErrorMessage, DEFAULT_UPLOAD_ERROR } from './UploadProgressBar';
+import { UploadProgressBar, friendlyErrorMessage, isTechnicalError, DEFAULT_UPLOAD_ERROR } from './UploadProgressBar';
 
 describe('UploadProgressBar', () => {
   test('should render successfully', () => {
@@ -21,12 +21,12 @@ describe('UploadProgressBar', () => {
     expect(screen.getByText('50%')).toBeTruthy();
   });
 
-  test('should show default error for unrecognized error message', () => {
+  test('should show user-friendly message for normal errors', () => {
     const mockUpload: unknown = {
       onProgress: [],
       onError: [],
       onSuccess: [],
-      errorMessage: 'some unknown error',
+      errorMessage: 'Failed AV scan',
       file: {
         name: 'test',
       },
@@ -35,7 +35,7 @@ describe('UploadProgressBar', () => {
 
     render(<UploadProgressBar upload={mockUpload as Upload} />);
 
-    expect(screen.getByText(DEFAULT_UPLOAD_ERROR)).toBeTruthy();
+    expect(screen.getByText('Failed AV scan')).toBeTruthy();
   });
 
   test('should intercept file extension error message', () => {
@@ -55,7 +55,7 @@ describe('UploadProgressBar', () => {
     expect(screen.getByText('File format does not match file extension.')).toBeTruthy();
   });
 
-  test('should show default error for stack trace', () => {
+  test('should show default error for Java stack trace', () => {
     const mockUpload: unknown = {
       onProgress: [],
       onError: [],
@@ -95,7 +95,7 @@ describe('UploadProgressBar', () => {
       onProgress: [],
       onError: [],
       onSuccess: [],
-      errorMessage: 'some error',
+      errorMessage: 'Encrypted files require a password',
       file: {
         name: 'test',
       },
@@ -104,52 +104,168 @@ describe('UploadProgressBar', () => {
 
     render(<UploadProgressBar upload={mockUpload as Upload} />);
 
-    expect(screen.getByText(DEFAULT_UPLOAD_ERROR)).toBeTruthy();
+    expect(screen.getByText('Encrypted files require a password')).toBeTruthy();
     expect(screen.getByText('Enter Password')).toBeTruthy();
   });
 });
 
+describe('isTechnicalError', () => {
+  // Stack traces
+  test('detects Java stack trace', () => {
+    expect(isTechnicalError('    at com.example.Class.method(File.java:42)')).toBe(true);
+  });
+
+  test('detects JavaScript stack trace', () => {
+    expect(isTechnicalError('    at Object.func (file.js:10:5)')).toBe(true);
+  });
+
+  test('detects Python traceback', () => {
+    expect(isTechnicalError('Traceback (most recent call last):')).toBe(true);
+  });
+
+  test('detects Python stack frame', () => {
+    expect(isTechnicalError('File "/app/main.py", line 42, in process')).toBe(true);
+  });
+
+  // Exception names
+  test('detects NullPointerException', () => {
+    expect(isTechnicalError('java.lang.NullPointerException: message')).toBe(true);
+  });
+
+  test('detects IOException', () => {
+    expect(isTechnicalError('IOException: Connection refused')).toBe(true);
+  });
+
+  test('detects TypeError:', () => {
+    expect(isTechnicalError("TypeError: Cannot read property 'x' of undefined")).toBe(true);
+  });
+
+  // TUS/HTTP errors
+  test('detects TUS failure', () => {
+    expect(isTechnicalError('tus: failed to upload chunk')).toBe(true);
+  });
+
+  test('detects HTTP status codes', () => {
+    expect(isTechnicalError('HTTP 500 Internal Server Error')).toBe(true);
+  });
+
+  test('detects status code patterns', () => {
+    expect(isTechnicalError('Request failed with status code: 503')).toBe(true);
+  });
+
+  // Technical jargon
+  test('detects null pointer', () => {
+    expect(isTechnicalError('null pointer dereference')).toBe(true);
+  });
+
+  test('detects undefined is not', () => {
+    expect(isTechnicalError('undefined is not a function')).toBe(true);
+  });
+
+  test('detects cannot read property', () => {
+    expect(isTechnicalError("Cannot read property 'foo' of null")).toBe(true);
+  });
+
+  test('detects ECONNREFUSED', () => {
+    expect(isTechnicalError('connect ECONNREFUSED 127.0.0.1:8080')).toBe(true);
+  });
+
+  // Edge cases
+  test('detects very long messages as technical', () => {
+    expect(isTechnicalError('x'.repeat(600))).toBe(true);
+  });
+
+  test('detects empty string as technical', () => {
+    expect(isTechnicalError('')).toBe(true);
+  });
+
+  test('detects whitespace-only as technical', () => {
+    expect(isTechnicalError(' '.repeat(3))).toBe(true);
+  });
+
+  // User-friendly messages should NOT be detected as technical
+  test('allows "Failed AV scan"', () => {
+    expect(isTechnicalError('Failed AV scan')).toBe(false);
+  });
+
+  test('allows "Incorrect password"', () => {
+    expect(isTechnicalError('Incorrect password')).toBe(false);
+  });
+
+  test('allows "Document is too large"', () => {
+    expect(isTechnicalError('Document is too large')).toBe(false);
+  });
+
+  test('allows "File upload rejected"', () => {
+    expect(isTechnicalError('File upload rejected')).toBe(false);
+  });
+
+  test('allows vault custom message', () => {
+    expect(isTechnicalError('You cannot upload password-protected files here')).toBe(false);
+  });
+
+  test('allows virus detection message', () => {
+    expect(isTechnicalError('Virus detected in file attachment.pdf')).toBe(false);
+  });
+});
+
 describe('friendlyErrorMessage', () => {
+  // Pattern transformations
   test('returns specific message for file extension mismatch', () => {
     expect(friendlyErrorMessage('.txt is application/pdf but has an extension for text/plain')).toBe(
       'File format does not match file extension.'
     );
   });
 
-  test('returns default message for unknown errors', () => {
-    expect(friendlyErrorMessage('something went wrong')).toBe(DEFAULT_UPLOAD_ERROR);
+  // Technical errors → default
+  test('returns default message for stack traces', () => {
+    expect(friendlyErrorMessage('    at com.availity.Foo.bar(Foo.java:42)')).toBe(DEFAULT_UPLOAD_ERROR);
   });
 
-  test('returns default message for stack traces', () => {
-    expect(friendlyErrorMessage('at com.availity.Foo.bar(Foo.java:42)')).toBe(DEFAULT_UPLOAD_ERROR);
+  test('returns default message for TUS errors', () => {
+    expect(friendlyErrorMessage('tus: failed to resume upload')).toBe(DEFAULT_UPLOAD_ERROR);
   });
 
   test('returns default message for empty-ish strings', () => {
     expect(friendlyErrorMessage(' '.repeat(3))).toBe(DEFAULT_UPLOAD_ERROR);
   });
 
-  // Tests for preserving upload-core messages
-  test('preserves "Incorrect password" message from upload-core', () => {
+  test('returns default for HTTP errors', () => {
+    expect(friendlyErrorMessage('HTTP 503 Service Unavailable')).toBe(DEFAULT_UPLOAD_ERROR);
+  });
+
+  // User-friendly messages pass through
+  test('preserves "Incorrect password"', () => {
     expect(friendlyErrorMessage('Incorrect password')).toBe('Incorrect password');
   });
 
-  test('preserves "Encrypted files require a password" message from upload-core', () => {
+  test('preserves "Encrypted files require a password"', () => {
     expect(friendlyErrorMessage('Encrypted files require a password')).toBe('Encrypted files require a password');
   });
 
-  test('preserves "Maximum password attempts reached" message from upload-core', () => {
+  test('preserves "Maximum password attempts reached"', () => {
     expect(friendlyErrorMessage('Maximum password attempts reached')).toBe('Maximum password attempts reached');
   });
 
-  test('preserves "Failed AV scan" message from upload-core', () => {
+  test('preserves "Failed AV scan"', () => {
     expect(friendlyErrorMessage('Failed AV scan')).toBe('Failed AV scan');
   });
 
-  test('preserves "Document is too large" message from upload-core', () => {
+  test('preserves "Document is too large"', () => {
     expect(friendlyErrorMessage('Document is too large')).toBe('Document is too large');
   });
 
-  test('preserves "Document type .xyz is not allowed" message from upload-core', () => {
+  test('preserves "Document type .xyz is not allowed"', () => {
     expect(friendlyErrorMessage('Document type .xyz is not allowed')).toBe('Document type .xyz is not allowed');
+  });
+
+  test('preserves vault custom messages', () => {
+    expect(friendlyErrorMessage('You cannot upload password-protected files here')).toBe(
+      'You cannot upload password-protected files here'
+    );
+  });
+
+  test('preserves virus detection messages from vault', () => {
+    expect(friendlyErrorMessage('Virus detected in file attachment.pdf')).toBe('Virus detected in file attachment.pdf');
   });
 });

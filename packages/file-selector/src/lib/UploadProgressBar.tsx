@@ -34,36 +34,50 @@ type ErrorMapping = {
 };
 
 /**
- * Default message shown when the server error does not match any known pattern.
+ * Default message shown when the error appears to be technical/internal.
  * Prevents stack traces and internal details from being displayed to users.
  */
 export const DEFAULT_UPLOAD_ERROR = 'Oops! There was an issue trying to upload your attachment.';
 
 /**
- * Known error messages from @availity/upload-core that should be shown as-is.
- * These are intentional, user-facing messages that should not be transformed.
+ * Patterns that indicate a technical error that should NOT be shown to users.
+ * If an error matches any of these, show the generic DEFAULT_UPLOAD_ERROR instead.
  */
-const KNOWN_UPLOAD_CORE_MESSAGES = [
-  'Incorrect password',
-  'Maximum password attempts reached',
-  'Encrypted files require a password',
-  'Decrypting file',
-  'Failed AV scan',
-  'File upload rejected',
-  'Document is too large',
-  'File name contains characters not allowed',
-  'preStart validation failed',
-  'AV scan timed out, max retries exceeded',
-  'Document type',
-  'is not allowed',
+const TECHNICAL_ERROR_PATTERNS: RegExp[] = [
+  // Stack traces (Java, JavaScript, Python, etc.)
+  /\s+at\s+[\w$.]+\(.*:\d+\)/i, // "    at com.example.Class.method(File.java:42)"
+  /\s+at\s+[\w$.]+\s+\(.*:\d+:\d+\)/i, // "    at Object.func (file.js:10:5)"
+  /^\s*at\s+/m, // Line starting with "at " (stack frame)
+  /Traceback \(most recent call last\)/i, // Python traceback
+  /File ".*", line \d+/i, // Python stack frame
+
+  // Exception class names
+  /\b\w+Exception\b/i, // NullPointerException, IOException, etc.
+  /\b\w+Error:/i, // TypeError:, ReferenceError:, etc.
+  /^Error:/i, // "Error: something"
+
+  // TUS/HTTP internal errors
+  /tus:\s*(failed|error|unexpected)/i, // "tus: failed to upload"
+  /HTTP\s+\d{3}\b/i, // "HTTP 500", "HTTP 403"
+  /status\s*(code)?\s*[:=]?\s*[45]\d{2}/i, // "status code: 500", "status=404"
+
+  // Technical jargon that wouldn't be in user messages
+  /\bnull\s*pointer\b/i,
+  /\bundefined\s+is\s+not\b/i,
+  /\bcannot\s+read\s+propert/i,
+  /\bECONNREFUSED\b/i,
+  /\bETIMEDOUT\b/i,
+  /\bENOTFOUND\b/i,
+  /\bsocket\s+hang\s+up\b/i,
+
+  // Very long messages (likely dumps, not user messages)
+  /^.{500,}$/, // Over 500 characters
 ];
 
 /**
- * Known error patterns from vault/TUS that have specific user-facing messages.
- * Any error that does NOT match a pattern here AND is not in KNOWN_UPLOAD_CORE_MESSAGES
- * will show the DEFAULT_UPLOAD_ERROR.
+ * Known error patterns that should be transformed to friendlier messages.
  */
-const KNOWN_ERROR_PATTERNS: ErrorMapping[] = [
+const FRIENDLY_ERROR_MAPPINGS: ErrorMapping[] = [
   {
     pattern: /but has an extension for/i,
     friendlyMessage: 'File format does not match file extension.',
@@ -74,14 +88,35 @@ const KNOWN_ERROR_PATTERNS: ErrorMapping[] = [
   },
 ];
 
+/**
+ * Determines if an error message looks like a technical error (stack trace, exception, etc.)
+ * that should not be shown to users.
+ */
+export const isTechnicalError = (errorMessage: string): boolean => {
+  if (!errorMessage || !errorMessage.trim()) return true;
+  return TECHNICAL_ERROR_PATTERNS.some((pattern) => pattern.test(errorMessage));
+};
+
+/**
+ * Converts error messages to user-friendly text.
+ * - Technical errors (stack traces, exceptions) → generic message
+ * - Known patterns → specific friendly message
+ * - Everything else → shown as-is (trusted server messages)
+ */
 export const friendlyErrorMessage = (errorMessage: string): string => {
-  // Preserve known upload-core messages without transformation
-  if (KNOWN_UPLOAD_CORE_MESSAGES.some((msg) => errorMessage.includes(msg))) {
-    return errorMessage;
+  // Block technical errors / stack traces
+  if (isTechnicalError(errorMessage)) {
+    return DEFAULT_UPLOAD_ERROR;
   }
 
-  const mapping = KNOWN_ERROR_PATTERNS.find(({ pattern }) => pattern.test(errorMessage));
-  return mapping ? mapping.friendlyMessage : DEFAULT_UPLOAD_ERROR;
+  // Check for known patterns that have specific friendly messages
+  const mapping = FRIENDLY_ERROR_MAPPINGS.find(({ pattern }) => pattern.test(errorMessage));
+  if (mapping) {
+    return mapping.friendlyMessage;
+  }
+
+  // Trust all other messages (upload-core, vault Upload-Message header, etc.)
+  return errorMessage;
 };
 
 export const UploadProgressBar = ({ upload, onProgress, onError, onSuccess }: UploadProgressBarProps) => {
