@@ -42,33 +42,21 @@ export const DEFAULT_UPLOAD_ERROR = 'Oops! There was an issue trying to upload y
 /**
  * Patterns that indicate a technical error that should NOT be shown to users.
  * If an error matches any of these, show the generic DEFAULT_UPLOAD_ERROR instead.
+ *
+ * Covers: Java (vault backend), JavaScript (browser/TUS client), HTTP errors.
  */
 const TECHNICAL_ERROR_PATTERNS: RegExp[] = [
-  // Stack traces (Java, JavaScript, Python, etc.)
-  /\s+at\s+[\w$.]+\(.*:\d+\)/i, // "    at com.example.Class.method(File.java:42)"
-  /\s+at\s+[\w$.]+\s+\(.*:\d+:\d+\)/i, // "    at Object.func (file.js:10:5)"
-  /^\s*at\s+/m, // Line starting with "at " (stack frame)
-  /Traceback \(most recent call last\)/i, // Python traceback
-  /File ".*", line \d+/i, // Python stack frame
+  // Stack traces (Java and JavaScript)
+  /\s+at\s+[\w$.]+\(.*:\d+\)/i, // Java: "    at com.example.Class.method(File.java:42)"
+  /\s+at\s+[\w$.]+\s+\(.*:\d+:\d+\)/i, // JS: "    at Object.func (file.js:10:5)"
 
-  // Exception class names
-  /\b\w+Exception\b/i, // NullPointerException, IOException, etc.
-  /\b\w+Error:/i, // TypeError:, ReferenceError:, etc.
-  /^Error:/i, // "Error: something"
+  // Exception/Error class names
+  /\b\w+Exception\b/i, // Java: NullPointerException, IOException, etc.
+  /\b\w+Error:/i, // JS: TypeError:, ReferenceError:, etc.
 
   // TUS/HTTP internal errors
-  /tus:\s*(failed|error|unexpected)/i, // "tus: failed to upload"
-  /HTTP\s+\d{3}\b/i, // "HTTP 500", "HTTP 403"
-  /status\s*(code)?\s*[:=]?\s*[45]\d{2}/i, // "status code: 500", "status=404"
-
-  // Technical jargon that wouldn't be in user messages
-  /\bnull\s*pointer\b/i,
-  /\bundefined\s+is\s+not\b/i,
-  /\bcannot\s+read\s+propert/i,
-  /\bECONNREFUSED\b/i,
-  /\bETIMEDOUT\b/i,
-  /\bENOTFOUND\b/i,
-  /\bsocket\s+hang\s+up\b/i,
+  /tus:\s*(failed|error|unexpected)/i, // "tus: failed to upload", "tus: unexpected response"
+  /response\s+code:\s*[45]\d{2}/i, // "response code: 400", "response code: 500"
 
   // Very long messages (likely dumps, not user messages)
   /^.{500,}$/, // Over 500 characters

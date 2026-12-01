@@ -90,6 +90,24 @@ describe('UploadProgressBar', () => {
     expect(screen.getByText(DEFAULT_UPLOAD_ERROR)).toBeTruthy();
   });
 
+  test('should show default error for TUS unexpected response (from ticket screenshot)', () => {
+    const mockUpload: unknown = {
+      onProgress: [],
+      onError: [],
+      onSuccess: [],
+      errorMessage:
+        'tus: unexpected response while creating upload, originated from request (method: POST, url: https://qa-essentials.availity.com/cloud/web/api/vault/upload/v1/resumable/oCQXpGV, response code: 400, response text: , request id: n/a)',
+      file: {
+        name: 'test',
+      },
+      percentage: 0,
+    };
+
+    render(<UploadProgressBar upload={mockUpload as Upload} />);
+
+    expect(screen.getByText(DEFAULT_UPLOAD_ERROR)).toBeTruthy();
+  });
+
   test('should allow passwords for encrypted files', () => {
     const mockUpload: unknown = {
       onProgress: [],
@@ -110,24 +128,17 @@ describe('UploadProgressBar', () => {
 });
 
 describe('isTechnicalError', () => {
-  // Stack traces
+  // Java stack traces (vault backend)
   test('detects Java stack trace', () => {
     expect(isTechnicalError('    at com.example.Class.method(File.java:42)')).toBe(true);
   });
 
+  // JavaScript stack traces (browser/TUS client)
   test('detects JavaScript stack trace', () => {
     expect(isTechnicalError('    at Object.func (file.js:10:5)')).toBe(true);
   });
 
-  test('detects Python traceback', () => {
-    expect(isTechnicalError('Traceback (most recent call last):')).toBe(true);
-  });
-
-  test('detects Python stack frame', () => {
-    expect(isTechnicalError('File "/app/main.py", line 42, in process')).toBe(true);
-  });
-
-  // Exception names
+  // Java exception names
   test('detects NullPointerException', () => {
     expect(isTechnicalError('java.lang.NullPointerException: message')).toBe(true);
   });
@@ -136,38 +147,35 @@ describe('isTechnicalError', () => {
     expect(isTechnicalError('IOException: Connection refused')).toBe(true);
   });
 
+  // JavaScript error types
   test('detects TypeError:', () => {
     expect(isTechnicalError("TypeError: Cannot read property 'x' of undefined")).toBe(true);
   });
 
-  // TUS/HTTP errors
+  // TUS errors
+  test('detects TUS unexpected response (from ticket)', () => {
+    expect(
+      isTechnicalError(
+        'tus: unexpected response while creating upload, originated from request (method: POST, url: https://example.com, response code: 400, response text: , request id: n/a)'
+      )
+    ).toBe(true);
+  });
+
   test('detects TUS failure', () => {
     expect(isTechnicalError('tus: failed to upload chunk')).toBe(true);
   });
 
-  test('detects HTTP status codes', () => {
-    expect(isTechnicalError('HTTP 500 Internal Server Error')).toBe(true);
+  test('detects TUS error', () => {
+    expect(isTechnicalError('tus: error during upload')).toBe(true);
   });
 
-  test('detects status code patterns', () => {
-    expect(isTechnicalError('Request failed with status code: 503')).toBe(true);
+  // HTTP response codes in messages
+  test('detects response code 400', () => {
+    expect(isTechnicalError('Request failed, response code: 400')).toBe(true);
   });
 
-  // Technical jargon
-  test('detects null pointer', () => {
-    expect(isTechnicalError('null pointer dereference')).toBe(true);
-  });
-
-  test('detects undefined is not', () => {
-    expect(isTechnicalError('undefined is not a function')).toBe(true);
-  });
-
-  test('detects cannot read property', () => {
-    expect(isTechnicalError("Cannot read property 'foo' of null")).toBe(true);
-  });
-
-  test('detects ECONNREFUSED', () => {
-    expect(isTechnicalError('connect ECONNREFUSED 127.0.0.1:8080')).toBe(true);
+  test('detects response code 500', () => {
+    expect(isTechnicalError('Server error, response code: 500')).toBe(true);
   });
 
   // Edge cases
@@ -228,10 +236,6 @@ describe('friendlyErrorMessage', () => {
 
   test('returns default message for empty-ish strings', () => {
     expect(friendlyErrorMessage(' '.repeat(3))).toBe(DEFAULT_UPLOAD_ERROR);
-  });
-
-  test('returns default for HTTP errors', () => {
-    expect(friendlyErrorMessage('HTTP 503 Service Unavailable')).toBe(DEFAULT_UPLOAD_ERROR);
   });
 
   // User-friendly messages pass through
