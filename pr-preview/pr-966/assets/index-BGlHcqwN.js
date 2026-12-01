@@ -1,0 +1,1 @@
+import{j as r}from"./iframe-CgWeiHbC.js";import{M as s}from"./MenuItem-DJw2dNCM.js";import{M as a}from"./SelectFocusSourceContext-B0ZvNLoq.js";var p=e=>r.jsx(a,{...e}),i=e=>r.jsx(s,{...e,disableRipple:!0,disableTouchRipple:!0});export{i as M,p as a};
