@@ -1,0 +1,6 @@
+import{j as p}from"./iframe-CrcGLVvk.js";import{I as t}from"./Input-wsVuU2WF.js";import"./preload-helper-PPVm8Dsz.js";import"./OutlinedInput-Cy8ZyYzp.js";import"./styled-CAv6Cwvf.js";import"./memoTheme-B7DToaOQ.js";import"./useFormControl-Co_2tVHi.js";import"./formControlState-Dq1zat_P.js";import"./createSimplePaletteValueFilter-bm0fmN_7.js";import"./generateUtilityClasses-DDbjFgb8.js";import"./generateUtilityClass-BtcU_pBl.js";import"./utils-DoM3o7-Q.js";import"./useForkRef-BK-zK7i-.js";import"./ownerDocument-DW-IO8s5.js";import"./getActiveElement-CvEHRBc8.js";import"./useEventCallback-BZJsM_5Q.js";import"./debounce-Be36O1Ab.js";import"./mergeSlotProps-U7hTfiyJ.js";import"./useSlot-CMbV7PNb.js";const F={title:"Form Components/Uncontrolled FormUtils/Input",component:t,tags:["autodocs"],args:{size:"small"}},r={render:o=>p.jsx(t,{inputProps:{"aria-label":"Example Input"},...o}),args:{}};r.parameters={...r.parameters,docs:{...r.parameters?.docs,source:{originalSource:`{
+  render: (args: InputProps) => <Input inputProps={{
+    'aria-label': 'Example Input'
+  }} {...args} />,
+  args: {}
+}`,...r.parameters?.docs?.source}}};const U=["_Input"];export{r as _Input,U as __namedExportsOrder,F as default};
