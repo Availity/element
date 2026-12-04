@@ -1,0 +1,1 @@
+import{r as o,j as n}from"./iframe-BkU53T4l.js";import{S as t}from"./SvgIcon-C69MZahl.js";function p(e,i){function r(a,m){return n.jsx(t,{"data-testid":void 0,ref:m,...a,children:e})}return r.muiName=t.muiName,o.memo(o.forwardRef(r))}export{p as c};
