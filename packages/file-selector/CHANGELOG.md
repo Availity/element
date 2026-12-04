@@ -2,6 +2,14 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [3.2.1](https://github.com/Availity/element/compare/@availity/mui-file-selector@3.2.0...@availity/mui-file-selector@3.2.1) (2026-12-04)
+
+
+### Bug Fixes
+
+* **mui-file-selector:** show generic error instead of stack traces for upload failures ([32dc54a](https://github.com/Availity/element/commit/32dc54aed7dce4cce017475bb027879d8d0c5098))
+* **mui-file-selector:** use blocklist approach for technical errors ([26d9d98](https://github.com/Availity/element/commit/26d9d98c9a04461fd6a9fc560d907d2b35a80648))
+
 ## [3.2.0](https://github.com/Availity/element/compare/@availity/mui-file-selector@3.1.0...@availity/mui-file-selector@3.2.0) (2026-11-23)
 
 
