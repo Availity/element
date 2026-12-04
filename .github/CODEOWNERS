@@ -4,4 +4,4 @@
 # these users will be requested for review when someone opens a pull request.
 # Order is important; the last matching pattern takes the most precedence.
 
-*       @jordan-a-young @LauRoxx @gregmartDOTin
+*       @jordan-a-young @LauRoxx @gregmartDOTin @aramani-availity
