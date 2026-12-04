@@ -504,6 +504,31 @@ __metadata:
   languageName: unknown
   linkType: soft
 
+"@availity/mui-date-range-picker@workspace:packages/date-range-picker":
+  version: 0.0.0-use.local
+  resolution: "@availity/mui-date-range-picker@workspace:packages/date-range-picker"
+  dependencies:
+    "@availity/mui-button": "workspace:*"
+    "@availity/mui-datepicker": "workspace:*"
+    "@availity/mui-divider": "workspace:*"
+    "@availity/mui-icon": "workspace:*"
+    "@availity/mui-layout": "workspace:*"
+    "@availity/mui-paper": "workspace:*"
+    "@availity/mui-popper": "workspace:*"
+    "@availity/mui-typography": "workspace:*"
+    "@mui/material": "npm:^7.3.11"
+    "@mui/x-date-pickers": "npm:^8.29.0"
+    dayjs: "npm:^1.11.21"
+    react: "npm:19.2.7"
+    react-dom: "npm:19.2.7"
+    tsup: "npm:^8.5.1"
+    typescript: "npm:^6.0.0"
+  peerDependencies:
+    "@mui/material": ^7.0.0
+    react: ">=17.0.0"
+  languageName: unknown
+  linkType: soft
+
 "@availity/mui-datepicker@workspace:*, @availity/mui-datepicker@workspace:^, @availity/mui-datepicker@workspace:packages/datepicker":
   version: 0.0.0-use.local
   resolution: "@availity/mui-datepicker@workspace:packages/datepicker"
