@@ -1,0 +1,21 @@
+import{j as r}from"./iframe-CjYVgOKQ.js";import{T as i,a}from"./TablePagination-BChAiSoL.js";import{T as p}from"./Table-DdDgmIiI.js";import{T as m}from"./TableRow-DTIPW60j.js";import{T as n}from"./TableCell-BcIZt8QI.js";import"./preload-helper-PPVm8Dsz.js";import"./TableCell-QJFVWvJb.js";import"./memoTheme-DXDbR1Ob.js";import"./styled-1ZXil9aj.js";import"./generateUtilityClass-BtcU_pBl.js";import"./generateUtilityClasses-DDbjFgb8.js";import"./index-B1TdZocj.js";import"./useSlot-CniDgRfQ.js";import"./mergeSlotProps-wAEdJYg4.js";import"./useForkRef-D9KCI3Zz.js";import"./KeyboardArrowRight-CHEWiPDt.js";import"./createSvgIcon-COjD8Sl0.js";import"./SvgIcon-CU-JQjQx.js";import"./PaginationItem-B7B3_p77.js";import"./createSimplePaletteValueFilter-bm0fmN_7.js";import"./ButtonBase-Ir5SGJsO.js";import"./useTimeout-jLKso5Bg.js";import"./TransitionGroupContext-DsUR_LNg.js";import"./useEventCallback-DacZV53I.js";import"./isFocusVisible-B8k4qzLc.js";import"./IconButton-CFogPSUv.js";import"./CircularProgress-BWOMZEOb.js";import"./OutlinedInput-fzL98-UW.js";import"./useFormControl-BpqUPWxF.js";import"./formControlState-Dq1zat_P.js";import"./utils-DoM3o7-Q.js";import"./ownerDocument-DW-IO8s5.js";import"./getActiveElement-CvEHRBc8.js";import"./debounce-Be36O1Ab.js";import"./MenuItem-h1o0H1zS.js";import"./List-CJqocMSl.js";import"./SelectFocusSourceContext-sJjSz7pl.js";import"./useSlotProps-By21_Xj5.js";import"./Popover-DYaqiDia.js";import"./Portal-DwzLTAwH.js";import"./useTheme-DEUnZF1R.js";import"./utils-VSzR6mJa.js";import"./getReactElementRef-BwOAlnri.js";import"./mergeSlotProps-DKfggrKv.js";import"./Modal-CLlrglUS.js";import"./createChainedFunction-BO_9K8Jh.js";import"./contains-DSD8CO72.js";import"./Backdrop-CJnYk4As.js";import"./Fade-nNkK7IyM.js";import"./Paper-VseMKZWB.js";import"./listItemIconClasses-BWL98Y3T.js";import"./listItemTextClasses-D_J2aVaO.js";import"./dividerClasses-qU9lkgJy.js";import"./Select-CF8yFXRE.js";import"./useControlled-BOyp7n4s.js";import"./index-BWfOziND.js";import"./faCircleArrowRight-B9UHrVR2.js";import"./faUser-BPZKYm75.js";import"./Pagination-B_3JAWuh.js";import"./index-CFX-FHIG.js";import"./index-MVgG_W0q.js";import"./index-CZwQdxRP.js";import"./Tooltip-CUqNkbjo.js";import"./Button-Bvrql1s5.js";import"./index-xan-Fk2j.js";import"./Box-DZWtj9Ce.js";import"./Grid-DHiHyyxl.js";import"./isMuiElement-CeT7eBh4.js";import"./styled-E0bSmdYt.js";import"./Stack-ANgzKhd0.js";import"./Container-CW8dvNop.js";import"./faCheck-1iOl5y2I.js";import"./FormLabel-CrPjWl28.js";import"./FormHelperText-ByzFR5zb.js";import"./FormControlLabel-CmMd1tos.js";import"./Typography-BAZEBjqZ.js";import"./Switch-pWb000rK.js";import"./SwitchBase-Ou20M6iJ.js";import"./Radio-BwbgkKZb.js";import"./RadioGroup-PUqiRDxF.js";import"./FormGroup-cduQdokT.js";import"./Divider-CrRzqAGC.js";import"./Table-3Gwt8vxs.js";import"./TableRow-CwY3pEn3.js";import"./visuallyHidden-Dan1xhjv.js";const Ir={title:"Components/Table/TableFooter",component:i,tags:["autodocs"],args:{}},o={render:e=>r.jsx(p,{role:"presentation",children:r.jsx(i,{...e,children:r.jsx(m,{children:r.jsx(n,{children:"Footer"})})})})},t={render:e=>r.jsx(p,{children:r.jsx(i,{...e,children:r.jsx(m,{children:r.jsx(a,{count:50,page:0,rowsPerPage:10,rowsPerPageOptions:[5,10,25,{value:-1,label:"all"}],onPageChange:()=>null})})})}),args:{}};o.parameters={...o.parameters,docs:{...o.parameters?.docs,source:{originalSource:`{
+  render: (args: TableFooterProps) => <Table role="presentation">
+      <TableFooter {...args}>
+        <TableRow>
+          <TableCell>Footer</TableCell>
+        </TableRow>
+      </TableFooter>
+    </Table>
+}`,...o.parameters?.docs?.source}}};t.parameters={...t.parameters,docs:{...t.parameters?.docs,source:{originalSource:`{
+  render: (args: TableFooterProps) => <Table>
+      <TableFooter {...args}>
+        <TableRow>
+          <TablePagination count={50} page={0} rowsPerPage={10} rowsPerPageOptions={[5, 10, 25, {
+          value: -1,
+          label: 'all'
+        }]} onPageChange={() => null} />
+        </TableRow>
+      </TableFooter>
+    </Table>,
+  args: {}
+}`,...t.parameters?.docs?.source}}};const Jr=["_TableFooter","_Pagination"];export{t as _Pagination,o as _TableFooter,Jr as __namedExportsOrder,Ir as default};
