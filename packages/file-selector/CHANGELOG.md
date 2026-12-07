@@ -2,6 +2,13 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [3.2.2](https://github.com/Availity/element/compare/@availity/mui-file-selector@3.2.1...@availity/mui-file-selector@3.2.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **mui-file-selector:** force rebuild to include isTechnicalError in dist EPOS-3585 ([471bb76](https://github.com/Availity/element/commit/471bb76b8e297e1886210bb355e6b016fe59f0db)), closes [#962](https://github.com/Availity/element/issues/962)
+
 ## [3.2.1](https://github.com/Availity/element/compare/@availity/mui-file-selector@3.2.0...@availity/mui-file-selector@3.2.1) (2026-12-04)
 
 
