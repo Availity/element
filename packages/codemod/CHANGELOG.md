@@ -2,6 +2,11 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [2.0.12](https://github.com/Availity/element/compare/@availity/mui-codemod@2.0.11...@availity/mui-codemod@2.0.12) (2026-12-04)
+
+### Dependency Updates
+
+* `element` updated to version `2.0.11`
 ## [2.0.11](https://github.com/Availity/element/compare/@availity/mui-codemod@2.0.10...@availity/mui-codemod@2.0.11) (2026-11-23)
 
 ### Dependency Updates
