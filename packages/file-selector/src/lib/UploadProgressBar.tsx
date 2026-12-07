@@ -36,6 +36,7 @@ type ErrorMapping = {
 /**
  * Default message shown when the error appears to be technical/internal.
  * Prevents stack traces and internal details from being displayed to users.
+ * EPOS-3585: Applies to both FileSelector and FileSelector2 upload flows.
  */
 export const DEFAULT_UPLOAD_ERROR = 'Oops! There was an issue trying to upload your attachment.';
 
