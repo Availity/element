@@ -2,6 +2,11 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [3.1.5](https://github.com/Availity/element/compare/@availity/element@3.1.4...@availity/element@3.1.5) (2026-12-07)
+
+### Dependency Updates
+
+* `mui-file-selector` updated to version `3.1.4`
 ## [3.1.4](https://github.com/Availity/element/compare/@availity/element@3.1.3...@availity/element@3.1.4) (2026-12-04)
 
 ### Dependency Updates
