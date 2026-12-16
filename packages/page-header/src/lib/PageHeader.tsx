@@ -36,15 +36,18 @@ type LogoPayerId = {
   payerId: string;
 };
 
+/** Additional analytics data to include in the feedback log (e.g. payerId, payerName). */
+export type FeedbackAnalytics = Record<string, string | number | boolean>;
+
 export interface PageHeaderProps {
   /** Render breadcrumbs above the header */
   breadcrumbs?: BreadcrumbsProps;
   /** Renders buttons in the right side of the header */
   buttons?: ButtonsProps[];
-  /** If true, the Feedback button displays
+  /** If true, the Feedback button displays. Pass an object with additional analytics data (e.g. `{ payerId, payerName }`) to include in the feedback log.
    * @default false
    */
-  feedback?: boolean;
+  feedback?: boolean | FeedbackAnalytics;
   /** The text that displays in the header  */
   headerText: string;
   /** Help attributes */
@@ -82,70 +85,78 @@ export const PageHeader = ({
   headerText,
   logo,
   help,
-  divider = <Divider />
+  divider = <Divider />,
 }: PageHeaderProps): React.JSX.Element => (
-    <Grid
-      component={Box}
-      container
-      direction="column"
-      sx={{
-        marginTop: '1rem',
-        marginBottom: '1.25rem',
-        paddingLeft: 3,
-        paddingRight: 3,
-      }}
-    >
-      {breadcrumbs || logo || help ? (
-        <Grid direction="row" container sx={{ justifyContent: 'space-between', marginBottom: 4 }} spacing={2}>
-          {breadcrumbs ?
-            <Grid>
-              <Breadcrumbs {...breadcrumbs} />
-            </Grid>
-            :
-            <Grid sx={{display: {xs: 'none', sm: 'block'}}}/>
-          }
-          {(logo || help) && (
-            <Grid direction="column" container spacing={2}>
-              {help && (
-                <Grid>
-                  <Typography variant="body1">
-                    Need help?{' '}
-                    <Link href={help.url} target="_blank" loadApp={false}>
-                      {help.helpAppName ? 'Watch a demo' : 'Learn More'}
-                    </Link>{' '}
-                    {help.helpAppName ? ` for ${help.helpAppName}` : null}
-                  </Typography>
-                </Grid>
-              )}
-              {logo && (
-                <Grid container justifyContent="end">
-                  <Logo {...logo} />
-                </Grid>
-              )}
-            </Grid>
-          )}
-        </Grid>
-      ) : null}
-
-      <Grid direction="row" container sx={{ marginBottom: 2, alignItems: 'center', justifyContent: 'space-between' }} spacing={2}>
-        <Grid>
-          <Typography variant="h1" children={headerText} />
-        </Grid>
-        <Grid container sx={{ width: 'auto' }} spacing={2}>
-          {buttons &&
-            buttons.length > 0 &&
-            buttons?.map(({ key, ...buttonProps }) => (
-              <Grid key={key} height="100%">
-                <Button {...buttonProps} size="large" color="secondary" />
+  <Grid
+    component={Box}
+    container
+    direction="column"
+    sx={{
+      marginTop: '1rem',
+      marginBottom: '1.25rem',
+      paddingLeft: 3,
+      paddingRight: 3,
+    }}
+  >
+    {breadcrumbs || logo || help ? (
+      <Grid direction="row" container sx={{ justifyContent: 'space-between', marginBottom: 4 }} spacing={2}>
+        {breadcrumbs ? (
+          <Grid>
+            <Breadcrumbs {...breadcrumbs} />
+          </Grid>
+        ) : (
+          <Grid sx={{ display: { xs: 'none', sm: 'block' } }} />
+        )}
+        {(logo || help) && (
+          <Grid direction="column" container spacing={2}>
+            {help && (
+              <Grid>
+                <Typography variant="body1">
+                  Need help?{' '}
+                  <Link href={help.url} target="_blank" loadApp={false}>
+                    {help.helpAppName ? 'Watch a demo' : 'Learn More'}
+                  </Link>{' '}
+                  {help.helpAppName ? ` for ${help.helpAppName}` : null}
+                </Typography>
               </Grid>
-            ))}
-          {feedback ? (
-            <Grid sx={{ height: '100%' }}>
-              <Feedback appName={headerText} />
-            </Grid>
-          ) : null}
-        </Grid>
+            )}
+            {logo && (
+              <Grid container justifyContent="end">
+                <Logo {...logo} />
+              </Grid>
+            )}
+          </Grid>
+        )}
       </Grid>
-      { divider }
+    ) : null}
+
+    <Grid
+      direction="row"
+      container
+      sx={{ marginBottom: 2, alignItems: 'center', justifyContent: 'space-between' }}
+      spacing={2}
+    >
+      <Grid>
+        <Typography variant="h1" children={headerText} />
+      </Grid>
+      <Grid container sx={{ width: 'auto' }} spacing={2}>
+        {buttons &&
+          buttons.length > 0 &&
+          buttons?.map(({ key, ...buttonProps }) => (
+            <Grid key={key} height="100%">
+              <Button {...buttonProps} size="large" color="secondary" />
+            </Grid>
+          ))}
+        {feedback ? (
+          <Grid sx={{ height: '100%' }}>
+            <Feedback
+              appName={headerText}
+              {...(typeof feedback === 'object' ? { additionalAnalytics: feedback } : {})}
+            />
+          </Grid>
+        ) : null}
+      </Grid>
     </Grid>
-  );
+    {divider}
+  </Grid>
+);

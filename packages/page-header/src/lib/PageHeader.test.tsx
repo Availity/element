@@ -67,7 +67,11 @@ describe('PageHeader', () => {
         <PageHeader
           breadcrumbs={{ active: 'This page' }}
           headerText="This is the header"
-          divider={<TabList><Tab value={1} label="Tab One"/></TabList>}
+          divider={
+            <TabList>
+              <Tab value={1} label="Tab One" />
+            </TabList>
+          }
         />
       </TabContext>
     );
@@ -90,5 +94,33 @@ describe('PageHeader', () => {
     await waitForElementToBeRemoved(container.getElementsByClassName('MuiSkeleton-root')[0]);
     // Ensure the correct src was selected.
     expect(mockImage.mock.calls[0][0].src).toEqual('/spaces/test_logo.png');
+  });
+
+  test('should render page header with feedback as boolean', () => {
+    const { getByText } = render(
+      <PageHeader breadcrumbs={{ active: 'This page' }} headerText="This is the header" feedback />
+    );
+    expect(getByText('This is the header')).toBeTruthy();
+    expect(getByText('Feedback')).toBeTruthy();
+  });
+
+  test('should render page header with feedback as object for additional analytics', () => {
+    const { getByText } = render(
+      <PageHeader
+        breadcrumbs={{ active: 'This page' }}
+        headerText="Fee Schedules"
+        feedback={{ payerId: '123', payerName: 'Aetna' }}
+      />
+    );
+    expect(getByText('Fee Schedules')).toBeTruthy();
+    expect(getByText('Feedback')).toBeTruthy();
+  });
+
+  test('should not render feedback button when feedback is false', () => {
+    const { getByText, queryByText } = render(
+      <PageHeader breadcrumbs={{ active: 'This page' }} headerText="This is the header" feedback={false} />
+    );
+    expect(getByText('This is the header')).toBeTruthy();
+    expect(queryByText('Feedback')).toBeNull();
   });
 });

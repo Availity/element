@@ -24,6 +24,8 @@ interface SmileButtonProps extends ToggleButtonProps {
 }
 
 interface FeedbackFormProps {
+  /** Additional key-value pairs to include in the analytics log entry, namespaced under `additionalData` (e.g. payerId, payerName). */
+  additionalAnalytics?: Record<string, string | number | boolean>;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   analytics: { info: (entries: Record<string, unknown>) => any };
   appName: string;
@@ -38,7 +40,6 @@ const SmileButtons = styled(ToggleButtonGroup, { name: 'AvFeedbackContainer', sl
 
 const FormActions = styled(Grid, { name: 'AvFeedbackContainer', slot: 'FormActions' })({});
 
- 
 const SmileButton = ({ disabled, Icon, label, value, ...props }: SmileButtonProps) => (
   <div>
     <ToggleButton
@@ -57,6 +58,7 @@ const SmileButton = ({ disabled, Icon, label, value, ...props }: SmileButtonProp
 );
 
 export const FeedbackForm = ({
+  additionalAnalytics,
   analytics,
   appName,
   handleClose,
@@ -88,6 +90,7 @@ export const FeedbackForm = ({
         userAgent: window.navigator.userAgent,
         submitTime: new Date(),
         ...values, // Spread the form values onto the logger
+        ...(additionalAnalytics ? { additionalData: { ...additionalAnalytics } } : {}),
       });
       setSent(true);
       setLoading(false);
@@ -141,19 +144,19 @@ export const FeedbackForm = ({
           control={control}
           name="smileField"
           render={({ field }) => (
-              <SmileButtons
-                children={options.map((props, index) => (
-                  <SmileButton autoFocus={index === 0} disabled={loading} key={props.value} {...props} />
-                ))}
-                {...field}
-                aria-labelledby="feedback-form-header"
-                onChange={(event: React.MouseEvent<HTMLElement>, value: string) => {
-                  setValue(field.name, value);
-                }}
-                size="medium"
-                exclusive
-              />
-            )}
+            <SmileButtons
+              children={options.map((props, index) => (
+                <SmileButton autoFocus={index === 0} disabled={loading} key={props.value} {...props} />
+              ))}
+              {...field}
+              aria-labelledby="feedback-form-header"
+              onChange={(event: React.MouseEvent<HTMLElement>, value: string) => {
+                setValue(field.name, value);
+              }}
+              size="medium"
+              exclusive
+            />
+          )}
         />
         <TextField
           {...register('feedback', {
@@ -188,7 +191,6 @@ export const FeedbackForm = ({
         </FormActions>
       </Grid>
     );
-  } 
-    return null;
-  
+  }
+  return null;
 };

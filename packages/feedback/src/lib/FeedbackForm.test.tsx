@@ -48,4 +48,41 @@ describe('Feedback', () => {
 
     expect(submitButton).not.toHaveAttribute('disabled');
   });
+
+  test('should render successfully with additionalAnalytics', async () => {
+    const { getAllByRole } = render(
+      <FeedbackForm
+        appName="This App"
+        analytics={analytics}
+        additionalAnalytics={{ payerId: '123', payerName: 'Aetna' }}
+        handleClose={handleClose}
+        loading={false}
+        sent={false}
+        setLoading={setLoading}
+        setSent={setSent}
+      />
+    );
+    await act(async () => {});
+    const submitButton = getAllByRole('button')[4];
+
+    expect(submitButton).toHaveAttribute('disabled');
+  });
+
+  test('should render successfully without additionalAnalytics', async () => {
+    const { getAllByRole } = render(
+      <FeedbackForm
+        appName="This App"
+        analytics={analytics}
+        handleClose={handleClose}
+        loading={false}
+        sent={false}
+        setLoading={setLoading}
+        setSent={setSent}
+      />
+    );
+    await act(async () => {});
+    const submitButton = getAllByRole('button')[4];
+
+    expect(submitButton).toHaveAttribute('disabled');
+  });
 });
