@@ -34,6 +34,6 @@ describe('Feedback', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Feedback' }));
 
     const form = screen.getByTestId('feedback-form');
-    expect(form.dataset.additionalAnalytics).toBeNull();
+    expect(form.dataset.additionalAnalytics).toBeUndefined();
   });
 });
