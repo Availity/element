@@ -1,4 +1,4 @@
-import { render, waitForElementToBeRemoved } from '@testing-library/react';
+import { render, screen, waitForElementToBeRemoved } from '@testing-library/react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { Spaces } from '@availity/mui-spaces';
 import { Tab, TabContext, TabList } from '@availity/mui-tabs';
@@ -13,6 +13,16 @@ vi.mock('react-image', async (importOriginal) => ({
   Img: (props: any) => mockImage(props),
 }));
 
+const mockFeedback = vi.fn();
+
+vi.mock('@availity/mui-feedback', () => ({
+  Feedback: (props: Record<string, unknown>) => {
+    mockFeedback(props);
+    return <button>Feedback</button>;
+  },
+  FeedbackAnalytics: {},
+}));
+
 describe('PageHeader', () => {
   beforeAll(() => {
     // Start the interception.
@@ -24,6 +34,7 @@ describe('PageHeader', () => {
     // in individual tests (runtime handlers).
     server.resetHandlers();
     vi.restoreAllMocks();
+    mockFeedback.mockClear();
   });
 
   // terminate the server
@@ -97,30 +108,35 @@ describe('PageHeader', () => {
   });
 
   test('should render page header with feedback as boolean', () => {
-    const { getByText } = render(
-      <PageHeader breadcrumbs={{ active: 'This page' }} headerText="This is the header" feedback />
-    );
-    expect(getByText('This is the header')).toBeTruthy();
-    expect(getByText('Feedback')).toBeTruthy();
+    render(<PageHeader breadcrumbs={{ active: 'This page' }} headerText="This is the header" feedback />);
+    expect(screen.getByText('This is the header')).toBeTruthy();
+    expect(screen.getByText('Feedback')).toBeTruthy();
+    expect(mockFeedback).toHaveBeenCalledWith(expect.objectContaining({ appName: 'This is the header' }));
+    expect(mockFeedback).not.toHaveBeenCalledWith(expect.objectContaining({ additionalAnalytics: expect.anything() }));
   });
 
-  test('should render page header with feedback as object for additional analytics', () => {
-    const { getByText } = render(
+  test('should pass additionalAnalytics to Feedback when feedback is an object', () => {
+    render(
       <PageHeader
         breadcrumbs={{ active: 'This page' }}
         headerText="Fee Schedules"
         feedback={{ payerId: '123', payerName: 'Aetna' }}
       />
     );
-    expect(getByText('Fee Schedules')).toBeTruthy();
-    expect(getByText('Feedback')).toBeTruthy();
+    expect(screen.getByText('Fee Schedules')).toBeTruthy();
+    expect(screen.getByText('Feedback')).toBeTruthy();
+    expect(mockFeedback).toHaveBeenCalledWith(
+      expect.objectContaining({
+        appName: 'Fee Schedules',
+        additionalAnalytics: { payerId: '123', payerName: 'Aetna' },
+      })
+    );
   });
 
   test('should not render feedback button when feedback is false', () => {
-    const { getByText, queryByText } = render(
-      <PageHeader breadcrumbs={{ active: 'This page' }} headerText="This is the header" feedback={false} />
-    );
-    expect(getByText('This is the header')).toBeTruthy();
-    expect(queryByText('Feedback')).toBeNull();
+    render(<PageHeader breadcrumbs={{ active: 'This page' }} headerText="This is the header" feedback={false} />);
+    expect(screen.getByText('This is the header')).toBeTruthy();
+    expect(screen.queryByText('Feedback')).toBeNull();
+    expect(mockFeedback).not.toHaveBeenCalled();
   });
 });

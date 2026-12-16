@@ -10,6 +10,7 @@ import { FaceFrownIcon, FaceNeutralIcon, FaceSmileIcon } from '@availity/mui-ico
 import { FormLabel } from '@availity/mui-form-utils';
 import { avRegionsApi } from '@availity/api-axios';
 import { useForm, SubmitHandler, Controller } from 'react-hook-form';
+import { FeedbackAnalytics } from './Feedback';
 
 interface Inputs {
   feedback: string;
@@ -24,8 +25,8 @@ interface SmileButtonProps extends ToggleButtonProps {
 }
 
 interface FeedbackFormProps {
-  /** Additional key-value pairs to include in the analytics log entry, namespaced under `additionalData` (e.g. payerId, payerName). */
-  additionalAnalytics?: Record<string, string | number | boolean>;
+  /** Additional key-value pairs to include in the analytics log entry, namespaced under `additionalData` (e.g. payerId, payerName). Do not include PHI/PII (e.g. patient names, SSNs, dates of birth). */
+  additionalAnalytics?: FeedbackAnalytics;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   analytics: { info: (entries: Record<string, unknown>) => any };
   appName: string;

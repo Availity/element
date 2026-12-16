@@ -8,9 +8,12 @@ import { CommentsIcon } from '@availity/mui-icon';
 import { FeedbackForm } from './FeedbackForm';
 import { FeedbackHeader } from './FeedbackHeader';
 
+/** Additional analytics data to include in the feedback log (e.g. payerId, payerName). Do not include PHI/PII (e.g. patient names, SSNs, dates of birth). */
+export type FeedbackAnalytics = Record<string, string | number | boolean>;
+
 export interface FeedbackProps {
-  /** Additional key-value pairs to include in the analytics log entry, namespaced under `additionalData` (e.g. payerId, payerName). */
-  additionalAnalytics?: Record<string, string | number | boolean>;
+  /** Additional key-value pairs to include in the analytics log entry, namespaced under `additionalData` (e.g. payerId, payerName). Do not include PHI/PII (e.g. patient names, SSNs, dates of birth). */
+  additionalAnalytics?: FeedbackAnalytics;
   analytics?: { info: (entries: Record<string, unknown>) => void };
   appName: string;
   buttonVariant?: 'secondary' | 'tertiary';

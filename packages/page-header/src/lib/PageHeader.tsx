@@ -3,7 +3,7 @@ import { Typography } from '@availity/mui-typography';
 import { Breadcrumbs, BreadcrumbsProps } from '@availity/mui-breadcrumbs';
 import { Link } from '@availity/mui-link';
 import { Button, ButtonProps } from '@availity/mui-button';
-import { Feedback } from '@availity/mui-feedback';
+import { Feedback, FeedbackAnalytics } from '@availity/mui-feedback';
 import { Box, Grid } from '@availity/mui-layout';
 import { SpacesImage } from '@availity/mui-spaces';
 import Skeleton from '@mui/material/Skeleton';
@@ -36,15 +36,12 @@ type LogoPayerId = {
   payerId: string;
 };
 
-/** Additional analytics data to include in the feedback log (e.g. payerId, payerName). */
-export type FeedbackAnalytics = Record<string, string | number | boolean>;
-
 export interface PageHeaderProps {
   /** Render breadcrumbs above the header */
   breadcrumbs?: BreadcrumbsProps;
   /** Renders buttons in the right side of the header */
   buttons?: ButtonsProps[];
-  /** If true, the Feedback button displays. Pass an object with additional analytics data (e.g. `{ payerId, payerName }`) to include in the feedback log.
+  /** If true, the Feedback button displays. Pass an object with additional analytics data (e.g. `{ payerId, payerName }`) to include in the feedback log. Do not include PHI/PII (e.g. patient names, SSNs, dates of birth).
    * @default false
    */
   feedback?: boolean | FeedbackAnalytics;

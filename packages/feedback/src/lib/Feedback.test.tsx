@@ -1,39 +1,39 @@
-import { render, fireEvent } from '@testing-library/react';
+import { render, fireEvent, screen } from '@testing-library/react';
 import { Feedback } from './Feedback';
 
+vi.mock('./FeedbackForm', () => ({
+  FeedbackForm: (props: Record<string, unknown>) => (
+    <div data-testid="feedback-form" data-additional-analytics={JSON.stringify(props.additionalAnalytics)} />
+  ),
+}));
+
 describe('Feedback', () => {
-  test('should render successfully', () => {
-    const { getByText } = render(<Feedback appName="This App" />);
-    const button = getByText('Feedback');
+  test('should render successfully and open popover on click', () => {
+    render(<Feedback appName="This App" />);
 
-    expect(button).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Feedback' }));
 
-    fireEvent.click(button);
-
-    expect(getByText('Tell us what you think about This App')).toBeTruthy();
+    expect(screen.getByText('Tell us what you think about This App')).toBeTruthy();
   });
 
-  test('should render successfully with additionalAnalytics', () => {
-    const { getByText } = render(
-      <Feedback appName="This App" additionalAnalytics={{ payerId: '123', payerName: 'Aetna' }} />
-    );
-    const button = getByText('Feedback');
+  test('should pass additionalAnalytics to FeedbackForm when provided', () => {
+    render(<Feedback appName="This App" additionalAnalytics={{ payerId: '123', payerName: 'Aetna' }} />);
 
-    expect(button).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Feedback' }));
 
-    fireEvent.click(button);
-
-    expect(getByText('Tell us what you think about This App')).toBeTruthy();
+    const form = screen.getByTestId('feedback-form');
+    expect(JSON.parse(form.dataset.additionalAnalytics || '{}')).toEqual({
+      payerId: '123',
+      payerName: 'Aetna',
+    });
   });
 
-  test('should render successfully without additionalAnalytics', () => {
-    const { getByText } = render(<Feedback appName="This App" />);
-    const button = getByText('Feedback');
+  test('should not pass additionalAnalytics to FeedbackForm when not provided', () => {
+    render(<Feedback appName="This App" />);
 
-    expect(button).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Feedback' }));
 
-    fireEvent.click(button);
-
-    expect(getByText('Tell us what you think about This App')).toBeTruthy();
+    const form = screen.getByTestId('feedback-form');
+    expect(form.dataset.additionalAnalytics).toBeNull();
   });
 });

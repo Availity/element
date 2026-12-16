@@ -1,88 +1,90 @@
-import { render, act } from '@testing-library/react';
+import { render, act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+// eslint-disable-next-line @nx/enforce-module-boundaries
+import { server } from '@availity/mock/src/lib/server';
 import { FeedbackForm } from './FeedbackForm';
 
-const analytics = { info: vi.fn() };
 const handleClose = vi.fn();
 const setLoading = vi.fn();
 const setSent = vi.fn();
 
-describe('Feedback', () => {
-  test('should render Send Feedback button disabled', async () => {
-    const { getAllByRole } = render(
-      <FeedbackForm
-        appName="This App"
-        analytics={analytics}
-        handleClose={handleClose}
-        loading={false}
-        sent={false}
-        setLoading={setLoading}
-        setSent={setSent}
-      />
-    );
-    await act(async () => {});
-    const submitButton = getAllByRole('button')[4];
+const renderFeedbackForm = (props: { additionalAnalytics?: Record<string, string | number | boolean> } = {}) => {
+  const analytics = { info: vi.fn().mockResolvedValue(undefined) };
+  const result = render(
+    <FeedbackForm
+      appName="This App"
+      analytics={analytics}
+      handleClose={handleClose}
+      loading={false}
+      sent={false}
+      setLoading={setLoading}
+      setSent={setSent}
+      {...props}
+    />
+  );
+  return { ...result, analytics };
+};
 
-    expect(submitButton).toHaveAttribute('disabled');
+describe('FeedbackForm', () => {
+  beforeAll(() => server.listen());
+  afterEach(() => {
+    server.resetHandlers();
+    vi.restoreAllMocks();
+  });
+  afterAll(() => server.close());
+
+  test('should render Send Feedback button disabled', async () => {
+    renderFeedbackForm();
+    await act(async () => {});
+
+    expect(screen.getByRole('button', { name: 'Send Feedback' })).toBeDisabled();
   });
 
   test('should not render Send Feedback button disabled if smile is selected', async () => {
     const user = userEvent.setup();
-    const { getAllByRole } = render(
-      <FeedbackForm
-        appName="This App"
-        analytics={analytics}
-        handleClose={handleClose}
-        loading={false}
-        sent={false}
-        setLoading={setLoading}
-        setSent={setSent}
-      />
-    );
+    renderFeedbackForm();
 
-    const smileButton = getAllByRole('button')[0];
+    await user.click(screen.getByRole('button', { name: 'smile' }));
 
-    await user.click(smileButton);
-
-    const submitButton = getAllByRole('button')[4];
-
-    expect(submitButton).not.toHaveAttribute('disabled');
+    expect(screen.getByRole('button', { name: 'Send Feedback' })).not.toBeDisabled();
   });
 
-  test('should render successfully with additionalAnalytics', async () => {
-    const { getAllByRole } = render(
-      <FeedbackForm
-        appName="This App"
-        analytics={analytics}
-        additionalAnalytics={{ payerId: '123', payerName: 'Aetna' }}
-        handleClose={handleClose}
-        loading={false}
-        sent={false}
-        setLoading={setLoading}
-        setSent={setSent}
-      />
-    );
-    await act(async () => {});
-    const submitButton = getAllByRole('button')[4];
+  test('should include additionalData in analytics.info when additionalAnalytics is provided', async () => {
+    const user = userEvent.setup();
+    const { analytics } = renderFeedbackForm({
+      additionalAnalytics: { payerId: '123', payerName: 'Aetna' },
+    });
 
-    expect(submitButton).toHaveAttribute('disabled');
+    await user.click(screen.getByRole('button', { name: 'smile' }));
+    await user.type(screen.getByRole('textbox'), 'Great tool!');
+    await user.click(screen.getByRole('button', { name: 'Send Feedback' }));
+
+    await waitFor(() => {
+      expect(analytics.info).toHaveBeenCalledTimes(1);
+    });
+
+    const callArgs = analytics.info.mock.calls[0][0];
+    expect(callArgs).toHaveProperty('additionalData');
+    expect(callArgs.additionalData).toEqual({ payerId: '123', payerName: 'Aetna' });
+    expect(callArgs.surveyId).toBe('This_App_Smile_Survey');
+    expect(callArgs.smile).toBe('icon-smile');
   });
 
-  test('should render successfully without additionalAnalytics', async () => {
-    const { getAllByRole } = render(
-      <FeedbackForm
-        appName="This App"
-        analytics={analytics}
-        handleClose={handleClose}
-        loading={false}
-        sent={false}
-        setLoading={setLoading}
-        setSent={setSent}
-      />
-    );
-    await act(async () => {});
-    const submitButton = getAllByRole('button')[4];
+  test('should not include additionalData in analytics.info when additionalAnalytics is not provided', async () => {
+    const user = userEvent.setup();
+    const { analytics } = renderFeedbackForm();
 
-    expect(submitButton).toHaveAttribute('disabled');
+    await user.click(screen.getByRole('button', { name: 'smile' }));
+    await user.type(screen.getByRole('textbox'), 'Great tool!');
+    await user.click(screen.getByRole('button', { name: 'Send Feedback' }));
+
+    await waitFor(() => {
+      expect(analytics.info).toHaveBeenCalledTimes(1);
+    });
+
+    const callArgs = analytics.info.mock.calls[0][0];
+    expect(callArgs).not.toHaveProperty('additionalData');
+    expect(callArgs.surveyId).toBe('This_App_Smile_Survey');
+    expect(callArgs.smile).toBe('icon-smile');
   });
 });
