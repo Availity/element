@@ -307,6 +307,7 @@ export const DualCalendar = ({
           />
         ) : (
           <DateCalendar
+            key={leftMonth.format('YYYY-MM')}
             value={null}
             onChange={handleDateSelect}
             referenceDate={leftMonth}
@@ -336,9 +337,11 @@ export const DualCalendar = ({
           />
         ) : (
           <DateCalendar
+            key={rightMonth.format('YYYY-MM')}
             value={null}
             onChange={handleDateSelect}
             referenceDate={rightMonth}
+            onMonthChange={(month: Dayjs) => setRightMonth(month)}
             minDate={minDate}
             maxDate={maxDate}
             disableFuture={disableFuture}

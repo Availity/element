@@ -1,6 +1,5 @@
 import { Button } from '@availity/mui-button';
-import { Stack, Box } from '@availity/mui-layout';
-import ButtonBase from '@mui/material/ButtonBase';
+import { Stack } from '@availity/mui-layout';
 import type { DateRange, DateRangeShortcut } from './DateRangePicker.types';
 
 export type DateRangeShortcutsProps = {
@@ -46,8 +45,8 @@ export const DateRangeShortcuts = ({
           justifyContent: 'center',
           whiteSpace: 'nowrap',
           border: '1px solid',
-          borderColor: 'secondary.main', // #5E616E
-          color: 'secondary.main', // #5E616E
+          borderColor: 'secondary.main',
+          color: 'secondary.main',
           fontFamily: 'Arial, sans-serif',
           fontWeight: 700,
           fontSize: '14px',
@@ -56,35 +55,22 @@ export const DateRangeShortcuts = ({
         {shortcut.label}
       </Button>
     ))}
-    <Box sx={{ textAlign: 'center', mt: 1 }}>
-      <ButtonBase
-        onClick={onReset}
-        disabled={resetDisabled}
-        aria-label={resetLabel}
-        sx={{
-          width: '100%',
-          fontFamily: 'Arial, sans-serif',
-          fontWeight: 700,
-          fontSize: '16px',
-          color: 'primary.main', // #1552BC
-          backgroundColor: 'transparent',
-          border: 'none',
-          borderRadius: 1,
-          px: 2,
-          py: 0.75,
-          cursor: 'pointer',
-          '&:hover': {
-            backgroundColor: 'action.hover',
-          },
-          '&.Mui-disabled': {
-            backgroundColor: 'action.disabledBackground', // #0000001F
-            color: 'action.disabled', // #00000042
-            cursor: 'default',
-          },
-        }}
-      >
-        {resetLabel}
-      </ButtonBase>
-    </Box>
+    <Button
+      color="primary"
+      size="medium"
+      onClick={onReset}
+      disabled={resetDisabled}
+      aria-label={resetLabel}
+      sx={{
+        mt: 1,
+        textTransform: 'none',
+        '&.Mui-disabled': {
+          backgroundColor: 'action.disabledBackground',
+          color: 'action.disabled',
+        },
+      }}
+    >
+      {resetLabel}
+    </Button>
   </Stack>
 );
