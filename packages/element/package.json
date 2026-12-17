@@ -35,6 +35,7 @@
     "@availity/mui-chip": "workspace:*",
     "@availity/mui-controlled-form": "workspace:*",
     "@availity/mui-datepicker": "workspace:*",
+    "@availity/mui-date-range-picker": "workspace:*",
     "@availity/mui-dialog": "workspace:*",
     "@availity/mui-disclaimer": "workspace:*",
     "@availity/mui-divider": "workspace:*",
