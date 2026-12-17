@@ -129,6 +129,7 @@ __metadata:
     "@availity/mui-checkbox": "workspace:*"
     "@availity/mui-chip": "workspace:*"
     "@availity/mui-controlled-form": "workspace:*"
+    "@availity/mui-date-range-picker": "workspace:*"
     "@availity/mui-datepicker": "workspace:*"
     "@availity/mui-dialog": "workspace:*"
     "@availity/mui-disclaimer": "workspace:*"
@@ -504,7 +505,7 @@ __metadata:
   languageName: unknown
   linkType: soft
 
-"@availity/mui-date-range-picker@workspace:packages/date-range-picker":
+"@availity/mui-date-range-picker@workspace:*, @availity/mui-date-range-picker@workspace:packages/date-range-picker":
   version: 0.0.0-use.local
   resolution: "@availity/mui-date-range-picker@workspace:packages/date-range-picker"
   dependencies:
