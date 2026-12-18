@@ -8,7 +8,12 @@ import { CommentsIcon } from '@availity/mui-icon';
 import { FeedbackForm } from './FeedbackForm';
 import { FeedbackHeader } from './FeedbackHeader';
 
+/** Additional analytics data to include in the feedback log (e.g. payerId, payerName). Do not include PHI/PII (e.g. patient names, SSNs, dates of birth). */
+export type FeedbackAnalytics = Record<string, string | number | boolean>;
+
 export interface FeedbackProps {
+  /** Additional key-value pairs to include in the analytics log entry, namespaced under `additionalData` (e.g. payerId, payerName). Do not include PHI/PII (e.g. patient names, SSNs, dates of birth). */
+  additionalAnalytics?: FeedbackAnalytics;
   analytics?: { info: (entries: Record<string, unknown>) => void };
   appName: string;
   buttonVariant?: 'secondary' | 'tertiary';
@@ -19,6 +24,7 @@ const FeedbackContainer = styled(Container, { name: 'AvFeedbackContainer', slot:
 const FeedbackButton = styled(Button, { name: 'AvFeedbackButton', slot: 'root' })({});
 
 export const Feedback = ({
+  additionalAnalytics,
   analytics = avLogMessagesApiV2,
   appName,
   buttonVariant = 'secondary',
@@ -61,6 +67,7 @@ export const Feedback = ({
         <FeedbackContainer>
           <FeedbackHeader appName={appName} handleClose={handlePopoverClose} loading={loading} sent={sent} />
           <FeedbackForm
+            additionalAnalytics={additionalAnalytics}
             analytics={analytics}
             appName={appName}
             handleClose={handlePopoverClose}
