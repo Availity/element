@@ -2,6 +2,17 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [3.1.0](https://github.com/Availity/element/compare/@availity/mui-page-header@3.0.8...@availity/mui-page-header@3.1.0) (2026-12-18)
+
+### Dependency Updates
+
+* `mui-feedback` updated to version `3.0.8`
+
+### Features
+
+* add additionalAnalytics support to feedback and page-header ([9e8534e](https://github.com/Availity/element/commit/9e8534e48ac8832514678e71416fe0bf0a8a28a8))
+* addressed the review comments ([cc23133](https://github.com/Availity/element/commit/cc2313390ca6181b776c4b8e3734be665fc2f8b4))
+
 ## [3.0.8](https://github.com/Availity/element/compare/@availity/mui-page-header@3.0.7...@availity/mui-page-header@3.0.8) (2026-10-29)
 
 ### Dependency Updates

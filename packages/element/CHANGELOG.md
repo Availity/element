@@ -2,6 +2,12 @@
 
 This file was generated using [@jscutlery/semver](https://github.com/jscutlery/semver).
 
+## [3.1.6](https://github.com/Availity/element/compare/@availity/element@3.1.5...@availity/element@3.1.6) (2026-12-18)
+
+### Dependency Updates
+
+* `mui-feedback` updated to version `3.1.5`
+* `mui-page-header` updated to version `3.1.5`
 ## [3.1.5](https://github.com/Availity/element/compare/@availity/element@3.1.4...@availity/element@3.1.5) (2026-12-07)
 
 ### Dependency Updates
