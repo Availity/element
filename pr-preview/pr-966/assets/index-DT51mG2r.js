@@ -1,0 +1,1 @@
+import{r,j as s}from"./iframe-_V_tPNbu.js";import{C as a}from"./Checkbox-XS7dgp5y.js";var m=r.forwardRef((o,e)=>s.jsx(a,{...o,ref:e,size:"medium"}));m.__docgenInfo={description:"",methods:[],displayName:"Checkbox"};export{m as C};
