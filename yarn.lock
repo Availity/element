@@ -508,8 +508,14 @@ __metadata:
   version: 0.0.0-use.local
   resolution: "@availity/mui-datepicker@workspace:packages/datepicker"
   dependencies:
+    "@availity/mui-button": "workspace:*"
+    "@availity/mui-divider": "workspace:*"
     "@availity/mui-icon": "workspace:*"
+    "@availity/mui-layout": "workspace:*"
+    "@availity/mui-paper": "workspace:*"
+    "@availity/mui-popper": "workspace:*"
     "@availity/mui-textfield": "workspace:*"
+    "@availity/mui-typography": "workspace:*"
     "@mui/material": "npm:^7.3.11"
     "@mui/x-date-pickers": "npm:^8.29.0"
     dayjs: "npm:^1.11.21"
