@@ -38,8 +38,14 @@
     "publish:canary": "yarn npm publish --access public --tag canary"
   },
   "dependencies": {
+    "@availity/mui-button": "workspace:*",
+    "@availity/mui-divider": "workspace:*",
     "@availity/mui-icon": "workspace:*",
+    "@availity/mui-layout": "workspace:*",
+    "@availity/mui-paper": "workspace:*",
+    "@availity/mui-popper": "workspace:*",
     "@availity/mui-textfield": "workspace:*",
+    "@availity/mui-typography": "workspace:*",
     "@mui/x-date-pickers": "^8.29.0",
     "dayjs": "^1.11.21"
   },

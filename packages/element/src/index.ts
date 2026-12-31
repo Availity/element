@@ -115,6 +115,10 @@ export type {
 export { Datepicker, Timepicker } from '@availity/mui-datepicker';
 export type { DatepickerProps, TimepickerProps } from '@availity/mui-datepicker';
 
+// DateRangePicker
+export { DateRangePicker, presets as dateRangePresets } from '@availity/mui-datepicker';
+export type { DateRangePickerProps, DateRange, DateRangeShortcut } from '@availity/mui-datepicker';
+
 // Dialog
 export { Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle } from '@availity/mui-dialog';
 export type {
